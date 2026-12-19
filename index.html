@@ -18,7 +18,247 @@
   <body>
     <div id="app" data-screen="menu" data-mode="ai" data-difficulty="normal">
       <canvas id="gameCanvas" aria-label="Dragon Ball: Goku vs Vegeta game arena"></canvas>
+
+      <!-- ============================= HUD ============================= -->
+      <div id="hud" class="hud" aria-hidden="true">
+        <div class="hud-side p1">
+          <div class="portrait p1">
+            <img src="./assets/portrait-goku.png" alt="Goku" draggable="false" />
+          </div>
+          <div class="bars">
+            <div class="name-row">
+              <span class="pname">GOKU</span>
+              <span class="ptag">EARTH'S HERO</span>
+            </div>
+            <div class="hp-track">
+              <div class="hp-lag" id="hpLag0"></div>
+              <div class="hp-fill" id="hp0"></div>
+              <div class="hp-shine"></div>
+            </div>
+            <div class="ki-row">
+              <span class="ki-label">KI</span>
+              <div class="ki-track"><div class="ki-fill" id="ki0"></div></div>
+              <span class="ki-num" id="kiNum0">55</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="timer" id="matchTimer">90</div>
+          <div class="timer-label">TIME</div>
+        </div>
+
+        <div class="hud-side p2">
+          <div class="portrait p2">
+            <img src="./assets/portrait-vegeta.png" alt="Vegeta" draggable="false" />
+          </div>
+          <div class="bars">
+            <div class="name-row">
+              <span class="ptag">PRINCE OF SAIYANS</span>
+              <span class="pname">VEGETA</span>
+            </div>
+            <div class="hp-track">
+              <div class="hp-lag" id="hpLag1"></div>
+              <div class="hp-fill" id="hp1"></div>
+              <div class="hp-shine"></div>
+            </div>
+            <div class="ki-row">
+              <span class="ki-num" id="kiNum1">55</span>
+              <div class="ki-track"><div class="ki-fill" id="ki1"></div></div>
+              <span class="ki-label">KI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="combo0" class="combo p1"><span class="combo-num">2</span><span class="combo-txt">HIT<br />COMBO</span></div>
+      <div id="combo1" class="combo p2"><span class="combo-num">2</span><span class="combo-txt">HIT<br />COMBO</span></div>
+
+      <button id="btnPause" class="pause-btn" aria-label="Pause game">
+        <span></span><span></span>
+      </button>
+
+      <!-- ========================== TOUCH CONTROLS ========================== -->
+      <div id="p1Controls" class="player-controls" aria-label="Player 1 controls"></div>
+      <div id="p2Controls" class="player-controls" aria-label="Player 2 controls"></div>
+
+      <!-- ========================== MOVE CALLOUT ========================== -->
+      <div id="callout" class="callout" aria-live="off"></div>
+
+      <!-- ========================== CLASH OVERLAY ========================== -->
+      <div id="clashOverlay" class="clash-overlay hidden" aria-live="off">
+        <div class="clash-head">
+          <div class="clash-kicker">⚡ CINEMATIC SHOWDOWN ⚡</div>
+          <div class="clash-title" id="clashTitle">DASH CLASH!</div>
+          <div class="clash-sub" id="clashSub">MASH <b>PUNCH</b> TO WIN THE CLASH!</div>
+        </div>
+        <div class="clash-clock" id="clashTimer">5.0</div>
+        <div class="clash-row">
+          <div class="clash-side p1">
+            <span class="clash-name">GOKU</span>
+            <span class="clash-count" id="clashCount0">0</span>
+          </div>
+          <div class="clash-tug">
+            <div class="clash-fill" id="clashTug"></div>
+            <div class="clash-mid"></div>
+          </div>
+          <div class="clash-side p2">
+            <span class="clash-name">VEGETA</span>
+            <span class="clash-count" id="clashCount1">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================== MENU ============================== -->
+      <section id="menuScreen" class="screen menu-screen" style="background-image: url('./assets/title-art.png')">
+        <div class="menu-shade"></div>
+        <div class="menu-content">
+          <header class="game-title">
+            <div class="kicker">DRAGON BALL</div>
+            <h1>GOKU <span class="vs">VS</span> VEGETA</h1>
+            <p class="tagline">DESERT SHOWDOWN · MOBILE 2D FIGHTER</p>
+          </header>
+
+          <div class="menu-panel">
+            <div class="menu-actions">
+              <button class="mb tn-primary" id="btnVsAi">
+                <span class="mb-ico">⚔</span>
+                <span class="mb-text"><b>VS AI</b><small>Fight Vegeta and his Super &amp; Ultimate</small></span>
+              </button>
+              <button class="mb tn-pvp" id="btnPvp">
+                <span class="mb-ico">👥</span>
+                <span class="mb-text"><b>2 PLAYERS</b><small>Local versus on one device</small></span>
+              </button>
+              <button class="mb tn-ghost" id="btnHowTo">
+                <span class="mb-ico">?</span>
+                <span class="mb-text"><b>HOW TO PLAY</b><small>Controls, combos and clashes</small></span>
+              </button>
+            </div>
+
+            <div class="menu-options">
+              <div class="opt-label">AI DIFFICULTY</div>
+              <div class="diff-row" id="diffRow">
+                <button class="chip" data-diff="easy">EASY</button>
+                <button class="chip active" data-diff="normal">NORMAL</button>
+                <button class="chip" data-diff="hard">HARD</button>
+              </div>
+              <div class="menu-toggles">
+                <button class="chip toggle" id="btnSound" aria-pressed="true">🔊 SOUND</button>
+                <button class="chip toggle" id="btnMusic" aria-pressed="true">♪ MUSIC</button>
+              </div>
+              <div class="menu-note">Best in landscape · Touch controls appear in battle</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ HOW TO PLAY ============================ -->
+      <section id="howToScreen" class="screen panel-screen hidden">
+        <div class="panel howto-panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">BATTLE MANUAL</div>
+              <h2>HOW TO FIGHT</h2>
+            </div>
+            <button class="close-btn" id="btnHowToClose" aria-label="Close">✕</button>
+          </div>
+          <div class="howto-grid">
+            <div class="howto-card">
+              <div class="hc-ico move">✥</div>
+              <h3>MOVE &amp; FLY</h3>
+              <p><b>LEFT / RIGHT:</b> fast Saiyan ground dash. <b>UP:</b> take off and fly upward. <b>DOWN:</b> descend. Release UP to fall with gravity. Land to recover.</p>
+            </div>
+            <div class="howto-card">
+              <div class="hc-ico punch">✦</div>
+              <h3>PUNCH COMBOS</h3>
+              <p>Tap <b>PUNCH</b> repeatedly for a 4-hit chain: jab, cross, hook, uppercut. The uppercut launches. Chain taps during an attack.</p>
+            </div>
+            <div class="howto-card">
+              <div class="hc-ico dash">»</div>
+              <h3>DASH</h3>
+              <p><b>DASH</b> blasts in your held direction with afterimages and dust. Costs 8 Ki, short cooldown. Dash at your rival at the same time to start a <b>DASH CLASH</b>.</p>
+            </div>
+            <div class="howto-card">
+              <div class="hc-ico guard">⬡</div>
+              <h3>GUARD SHIELD</h3>
+              <p>Hold <b>GUARD</b> to raise an energy shield. It cuts damage by 75% and stops hit reactions. You still take small chip damage.</p>
+            </div>
+            <div class="howto-card">
+              <div class="hc-ico ki">◉</div>
+              <h3>KI ENERGY</h3>
+              <p>Hold <b>CHARGE KI</b> to power up. <b>KI BLAST</b> (10 Ki) fires a homing bolt. Ki also regenerates slowly over time.</p>
+            </div>
+            <div class="howto-card">
+              <div class="hc-ico super">★</div>
+              <h3>SUPER ATTACKS · 35 KI</h3>
+              <p><b>Goku – Kaioken:</b> red aura, automatic dash, one explosive punch. <b>Vegeta – Galick Gun:</b> purple charge and a huge beam.</p>
+            </div>
+            <div class="howto-card">
+              <div class="hc-ico ult">✹</div>
+              <h3>ULTIMATE ATTACKS · FULL KI</h3>
+              <p><b>Goku – Spirit Bomb:</b> gather, shape and launch a compact blue-white orb. <b>Vegeta – Final Flash:</b> a golden beam that fills the screen.</p>
+            </div>
+            <div class="howto-card">
+              <div class="hc-ico clash">⚡</div>
+              <h3>CLASHES · MASH PUNCH</h3>
+              <p>Dash into a dash for a <b>DASH CLASH</b>. Trigger both Ultimates together for an <b>ULTIMATE CLASH</b>. Both fighters auto-attack for 5 seconds — tap <b>PUNCH</b> faster than your rival to win.</p>
+            </div>
+          </div>
+          <div class="howto-foot">
+            <span><b>KEYBOARD (optional):</b> P1 WASD + J/K/L/U/I/O/P &nbsp;·&nbsp; P2 Arrows + Numpad 1–7</span>
+            <button class="mb tn-primary small" id="btnHowToClose2">GOT IT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== PAUSE ============================== -->
+      <section id="pauseScreen" class="screen panel-screen hidden">
+        <div class="panel pause-panel">
+          <div class="panel-kicker">BATTLE PAUSED</div>
+          <h2>PAUSED</h2>
+          <p class="pause-sub" id="pauseSub">Take a breath. The desert waits.</p>
+          <div class="pause-actions">
+            <button class="mb tn-primary" id="btnResume"><span class="mb-ico">▶</span><span class="mb-text"><b>RESUME</b></span></button>
+            <button class="mb tn-pvp" id="btnRestart"><span class="mb-ico">↺</span><span class="mb-text"><b>RESTART MATCH</b></span></button>
+            <button class="mb tn-ghost" id="btnPauseHowTo"><span class="mb-ico">?</span><span class="mb-text"><b>HOW TO PLAY</b></span></button>
+            <button class="mb tn-ghost" id="btnQuit"><span class="mb-ico">⌂</span><span class="mb-text"><b>QUIT TO TITLE</b></span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== RESULT ============================== -->
+      <section id="resultScreen" class="screen result-screen hidden">
+        <div class="result-bg"></div>
+        <div class="result-content">
+          <div class="result-portrait"><img id="resultPortrait" src="./assets/portrait-goku.png" alt="" draggable="false" /></div>
+          <div class="result-main">
+            <div class="panel-kicker" id="resultKicker">MATCH COMPLETE</div>
+            <h2 id="resultTitle">GOKU WINS!</h2>
+            <div class="result-sub" id="resultSub">K.O. · VICTORY</div>
+            <div class="result-stats">
+              <div class="stat"><span class="stat-label">GOKU</span><span class="stat-val" id="statDmg0">0</span><span class="stat-cap">DAMAGE</span></div>
+              <div class="stat"><span class="stat-label">BEST COMBO</span><span class="stat-val" id="statCombo">0</span><span class="stat-cap">HITS</span></div>
+              <div class="stat"><span class="stat-label">CLASHES WON</span><span class="stat-val" id="statClash">0</span><span class="stat-cap">WINS</span></div>
+              <div class="stat"><span class="stat-label">TIME</span><span class="stat-val" id="statTime">0s</span><span class="stat-cap">BATTLE</span></div>
+            </div>
+            <div class="result-actions">
+              <button class="mb tn-primary" id="btnRematch"><span class="mb-ico">↺</span><span class="mb-text"><b>REMATCH</b></span></button>
+              <button class="mb tn-ghost" id="btnResultQuit"><span class="mb-ico">⌂</span><span class="mb-text"><b>TITLE</b></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ ROTATE ============================ -->
+      <div id="rotateOverlay" class="rotate-overlay">
+        <div class="rotate-card">
+          <div class="rotate-phone">▭</div>
+          <h3>ROTATE YOUR DEVICE</h3>
+          <p>This battle is built for landscape. Turn your phone sideways to fight.</p>
+        </div>
+      </div>
     </div>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
