@@ -2372,6 +2372,7 @@ export class Game {
     } else if (this.phase === 'ko') {
       if (this.timeUp) {
         const a = clamp(this.koTimer / 0.12, 0, 1);
+        const sc = 1.0 + 0.06 * easeOut(clamp(this.koTimer / 0.3, 0, 1));
         drawBanner(ctx, 'TIME UP', cx, 200, 96, '#fff7d6', '#ffb347', a, sc);
       } else {
         const t = this.koTimer;
