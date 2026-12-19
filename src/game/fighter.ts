@@ -480,7 +480,7 @@ export class Fighter {
     ctx.scale(this.dir, 1);
     drawRig(ctx, this.look, this.renderPose);
     if (this.hitFlash > 0.02) {
-     drawRig(ctx, this.look, this.renderPose, {
+      drawRig(ctx, this.look, this.renderPose, {
         silhouette: '#ffffff',
         alpha: clamp(this.hitFlash * 1.2, 0, 0.82),
       });
@@ -490,17 +490,17 @@ export class Fighter {
     this.drawShield(ctx, time);
   }
 
-  private hexA(ex: string, alpha: number): string {
-    // Supports #rrggb only; callers only pass literal hex colors.
+  private hexA(hex: string, alpha: number): string {
+    // Supports #rrggbb only; callers only pass literal hex colors.
     const h = hex.replace('#', '');
     const r = parseInt(h.substring(0, 2), 16);
     const g = parseInt(h.substring(2, 4), 16);
-    const b = parseInt(h.substring (4, 6), 16);
-    return `rgba(${r},${g},${b},${clamp(alpha, 0, 1)})`);
+    const b = parseInt(h.substring(4, 6), 16);
+    return `rgba(${r},${g},${b},${clamp(alpha, 0, 1)})`;
   }
 }
 
-/* Small helper used by the HUD / result screen. */
+/** Small helper used by the HUD / result screen. */
 export function fighterGroundInfo(f: Fighter) {
   return { x: f.x, y: f.y, clampedX: clamp(f.x, WORLD_MIN, WORLD_MAX) };
 }
