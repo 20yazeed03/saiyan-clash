@@ -1,2 +1,1 @@
-# saiyan-clash
-Saiyan Clash — Goku vs Vegeta fighting game
+# Dragon Ball: Goku vs Vegeta — Dragon Ball Clash
