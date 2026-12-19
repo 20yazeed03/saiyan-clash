@@ -286,7 +286,7 @@ export class Fighter {
       case 'fall':
         return { kind: 'fly', color: l.aura, color2: l.aura2, power: 0.24 };
       case 'run':
-        return { kind: 'dash', color: l.aura, color2: l.aura2, power: 0.24 };
+        return { kind: 'dash', color: l.aura, color2: l.aura2, power: 0.34 };
       case 'victory':
         return { kind: 'victory', color: l.aura, color2: l.aura2, power: 0.58 };
       case 'clash':
