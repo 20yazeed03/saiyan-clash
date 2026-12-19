@@ -100,6 +100,9 @@ export const POSE_KEYS = [
   'hipY',
   'torso',
   'head',
+  'chest',
+  'shoulderFront',
+  'shoulderBack',
   'armBackUpper',
   'armBackFore',
   'armFrontUpper',
@@ -108,6 +111,8 @@ export const POSE_KEYS = [
   'legBackShin',
   'legFrontThigh',
   'legFrontShin',
+  'footFront',
+  'footBack',
   'chestLift',
   'handFrontOpen',
   'handBackOpen',
@@ -124,6 +129,9 @@ export function makePose(partial: Partial<Pose> = {}): Pose {
     hipY: -86,
     torso: 0,
     head: 0,
+    chest: 0,
+    shoulderFront: 0,
+    shoulderBack: 0,
     armBackUpper: 18,
     armBackFore: 95,
     armFrontUpper: 45,
@@ -132,6 +140,8 @@ export function makePose(partial: Partial<Pose> = {}): Pose {
     legBackShin: 14,
     legFrontThigh: 26,
     legFrontShin: -12,
+    footFront: 0,
+    footBack: 0,
     chestLift: 0,
     expression: 'neutral',
     handFrontOpen: 0,
@@ -298,12 +308,13 @@ function drawFoot(
   ankle: Pt,
   shinDeg: number,
   look: CharacterLook,
-  sil?: string
+  sil?: string,
+  footDeg = 0
 ) {
   ctx.save();
   // Shift up so the sole of the boot sits exactly on the rig origin line.
   ctx.translate(ankle.x, ankle.y - 6);
-  ctx.rotate(-shinDeg * D2R);
+  ctx.rotate(-(shinDeg + footDeg) * D2R);
   // Boot sole and upper.
   ctx.beginPath();
   ctx.moveTo(-8, -6);
@@ -369,20 +380,24 @@ export function drawRig(
   const sinT = Math.sin(torso);
   // Chest = hip + rotate(0,-50). Longer torso and legs give adult Saiyan proportions.
   const chest: Pt = { x: hip.x + 50 * sinT, y: hip.y - 50 * Math.cos(torso) };
+  // Spine bend at the chest: shoulders, neck and head follow this angle.
+  const upper = torso + pose.chest;
 
   const rot = (x: number, y: number, a: number): Pt => ({
     x: x * Math.cos(a) - y * Math.sin(a),
     y: x * Math.sin(a) + y * Math.cos(a),
   });
 
-  const neckBase: Pt = { x: chest.x + rot(0, -6, torso).x, y: chest.y + rot(0, -6, torso).y };
+  const neckBase: Pt = { x: chest.x + rot(0, -6, upper).x, y: chest.y + rot(0, -6, upper).y };
   const headC: Pt = {
-    x: chest.x + rot(0, -22, torso + pose.head * D2R).x,
-    y: chest.y + rot(0, -22, torso + pose.head * D2R).y,
+    x: chest.x + rot(0, -22, upper + pose.head * D2R).x,
+    y: chest.y + rot(0, -22, upper + pose.head * D2R).y,
   };
 
-  const shoulderBack: Pt = { x: chest.x + rot(-6, 3, torso).x, y: chest.y + rot(-6, 3, torso).y };
-  const shoulderFront: Pt = { x: chest.x + rot(5, 3, torso).x, y: chest.y + rot(5, 3, torso).y };
+  const shoulderBackA = upper + pose.shoulderBack * D2R;
+  const shoulderFrontA = upper + pose.shoulderFront * D2R;
+  const shoulderBack: Pt = { x: chest.x + rot(-6, 3, shoulderBackA).x, y: chest.y + rot(-6, 3, shoulderBackA).y };
+  const shoulderFront: Pt = { x: chest.x + rot(5, 3, shoulderFrontA).x, y: chest.y + rot(5, 3, shoulderFrontA).y };
   const hipBack: Pt = { x: hip.x - 5, y: hip.y + 1 };
   const hipFront: Pt = { x: hip.x + 5, y: hip.y + 1 };
 
@@ -456,7 +471,7 @@ export function drawRig(
       ctx.lineWidth = 2.4;
       ctx.stroke();
     }
-    drawFoot(ctx, ankleBack, pose.legBackShin, look, sil);
+    drawFoot(ctx, ankleBack, pose.legBackShin, look, sil, pose.footBack);
   }
 
   /* ---------------- TORSO ---------------- */
@@ -649,7 +664,7 @@ export function drawRig(
       ctx.lineWidth = 2.4;
       ctx.stroke();
     }
-    drawFoot(ctx, ankleFront, pose.legFrontShin, look, sil);
+    drawFoot(ctx, ankleFront, pose.legFrontShin, look, sil, pose.footFront);
   }
 
   /* ---------------- NECK & HEAD ---------------- */
@@ -657,7 +672,7 @@ export function drawRig(
 
   ctx.save();
   ctx.translate(headC.x, headC.y);
-  ctx.rotate(torso + pose.head * D2R);
+  ctx.rotate(upper + pose.head * D2R);
 
   // Ear.
   ctx.beginPath();
