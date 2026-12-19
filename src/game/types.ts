@@ -43,16 +43,24 @@ export type FighterState =
 export interface Pose {
   torso: number;
   head: number;
+  /** Extra spine bend of the chest above the waist (radians). */
+  chest: number;
   hipY: number;
   hipX: number;
   legFrontThigh: number;
   legFrontShin: number;
   legBackThigh: number;
   legBackShin: number;
+  /** Ankle flex in degrees. Negative points the toes down. */
+  footFront: number;
+  footBack: number;
   armFrontUpper: number;
   armFrontFore: number;
   armBackUpper: number;
   armBackFore: number;
+  /** Shoulder roll in degrees. */
+  shoulderFront: number;
+  shoulderBack: number;
   expression: Expression;
   glow: number;
   handFrontOpen: number;
