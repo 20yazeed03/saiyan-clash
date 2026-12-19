@@ -1,1 +1,15 @@
-{ "appId": "com.freebuff.dragonballclash", "appName": "Dragon Ball Clash", "webDir": "dist" }
+{
+  "appId": "com.freebuff.dragonballclash",
+  "appName": "Dragon Ball Clash",
+  "webDir": "dist",
+  "backgroundColor": "#0b0d1a",
+  "android": {
+    "backgroundColor": "#0b0d1a",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
