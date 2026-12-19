@@ -1,0 +1,19 @@
+name: Apply game.ts fix
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch game.ts
+        run: python3 scripts/apply-game-fix.py
+      - name: Commit
+        run: |
+          git diff --quiet && exit 0
+          git config user.name Freebuff
+          git config user.email noreply@freebuff.com
+          git add src/game/game.ts
+          git commit -m "Fix build error: add missing TIME UP banner scale in game.ts"
+          git push
