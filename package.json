@@ -2,16 +2,27 @@
   "name": "dragon-ball-goku-vs-vegeta",
   "version": "1.0.0",
   "private": true,
+  "description": "Dragon Ball: Goku vs Vegeta - a mobile-first 2D fighting game built with TypeScript, Canvas and Capacitor.",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3003",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 0.0.0.0 --port 4173"
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "cap:sync": "npm run build && cap sync android",
+    "android:apk": "cd android && ./gradlew assembleDebug assembleRelease",
+    "android:aab": "cd android && ./gradlew bundleRelease",
+    "postinstall": "node scripts/patch-capacitor.mjs"
   },
   "dependencies": {
-    "@capacitor/core": "6.2.1"
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1",
+    "@capacitor/status-bar": "6.0.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "6.2.1",
+    "@types/node": "22.10.2",
+    "playwright": "1.49.1",
+    "sharp": "0.33.5",
     "typescript": "5.7.2",
     "vite": "6.2.0"
   }
