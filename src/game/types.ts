@@ -1,101 +1,37 @@
-export type Vec2 = { x: number; y: number };
+export type FighterId = 'goku' | 'vegeta';
 
-export type FighterId = 0 | 1;
-export type Action =
-  | 'left'
-  | 'right'
-  | 'up'
-  | 'down'
-  | 'punch'
-  | 'dash'
-  | 'block'
-  | 'blast'
-  | 'charge'
-  | 'super'
-  | 'ultimate';
+export type FighterState =
+  | 'idle' | 'run' | 'jump' | 'fall' | 'fly' | 'land' | 'dash' | 'punch' | 'block' | 'charge' | 'kiBlast' | 'hurt' | 'launched' | 'down' | 'recover'
+  | 'superKaiokenCharge' | 'superKaiokenDash' | 'superKaiokenStrike' | 'superKaiokenRecover'
+  | 'superGalickCharge' | 'superGalickFire' | 'superGalickRecover'
+  | 'ultSpiritGather' | 'ultSpiritForm' | 'ultSpiritLaunch' | 'ultSpiritRecover'
+  | 'ultFinalStance' | 'ultFinalGather' | 'ultFinalFire' | 'ultFinalRecover'
+  | 'clash' | 'victory' | 'defeat';
 
-export type MoveState =
-  | 'idle'
-  | 'walk'
-  | 'run'
-  | 'jump'
-  | 'fall'
-  | 'fly'
-  | 'dash'
-  | 'punch1'
-  | 'punch2'
-  | 'punch3'
-  | 'punch4'
-  | 'block'
-  | 'hit'
-  | 'launch'
-  | 'ko'
-  | 'victory'
-  | 'charge'
-  | 'super'
-  | 'ultimate'
-  | 'clash';
+export type Expression = 'neutral' | 'angry' | 'shout' | 'smirk' | 'hurt' | 'closed' | 'grin';
+
+export interface Pose {
+  hipX: number; hipY: number; torso: number; head: number;
+  armBackUpper: number; armBackFore: number; armFrontUpper: number; armFrontFore: number;
+  legBackThigh: number; legBackShin: number; legFrontThigh: number; legFrontShin: number;
+  chestLift: number; expression: Expression; handFrontOpen: number; handBackOpen: number; glow: number;
+}
 
 export type ClashKind = 'dash' | 'ultimate';
-export type ClashPhase = 'intro' | 'fight' | 'finish' | 'outro';
 
 export interface ClashState {
-  kind: ClashKind;
-  phase: ClashPhase;
-  timeLeft: number;
-  duration: number;
-  presses: [number, number];
-  winner: FighterId | -1;
-  fightersLocked: boolean;
+  kind: ClashKind; centerX: number; centerY: number; timeLeft: number; total: number;
+  presses: [number, number]; winner: number | null; phase: 'fight' | 'finish' | 'done';
+  phaseTime: number; finishSide: number | null; punchAnim: [number, number]; lastPressAt: [number, number]; hitApplied: boolean;
 }
 
-export interface HudState {
-  hp: [number, number];
-  ki: [number, number];
-  timer: number;
-  combo: [number, number];
-  charging: [boolean, boolean];
-  clash: ClashState | null;
+export interface Projectile {
+  kind: 'ki' | 'spirit'; owner: number; x: number; y: number; vx: number; vy: number; radius: number;
+  life: number; maxLife: number; damage: number; age: number; hit: boolean; color: string; targetY: number;
 }
 
-export interface MatchResult {
-  winner: FighterId | -1;
-  reason: 'ko' | 'time' | 'doubleko';
-  stats: {
-    damage: [number, number];
-    maxCombo: [number, number];
-    clashesWon: [number, number];
-    time: number;
-  };
-}
+export interface Beam { kind: 'galick' | 'final'; owner: number; age: number; duration: number; hitDone: boolean; hitCooldown: number; color: string; }
 
-export interface Callout { text: string; key: number; }
+export interface HudState { hp: [number, number]; ki: [number, number]; timer: number; state: [FighterState, FighterState]; clash: ClashState | null; combo: [number, number]; charging: [boolean, boolean]; }
 
-export interface FighterState {
-  id: FighterId;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  dir: 1 | -1;
-  onGround: boolean;
-  state: MoveState;
-  stateT: number;
-  combo: number;
-  comboTimer: number;
-  hp: number;
-  ki: number;
-  guard: boolean;
-  hitStun: number;
-  invuln: number;
-  superArmor: number;
-  lastHitBlocked: boolean;
-  damageDealt: number;
-  maxCombo: number;
-  clashesWon: number;
-  dashCd: number;
-  blastCd: number;
-  aura: number;
-  flyMeter: number;
-  facingLock: number;
-}
+export interface MatchResult { winner: number; reason: 'ko' | 'time' | 'double-ko'; stats: { maxCombo: [number, number]; damage: [number, number]; clashesWon: [number, number]; time: number; }; }
