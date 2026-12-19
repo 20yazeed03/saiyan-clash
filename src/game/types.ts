@@ -1,6 +1,3 @@
-import type { FighterId } from './types';
-import type { Expression, Pose } from './types';
-
 export type FighterId = 'goku' | 'vegeta';
 
 export type FighterState =
@@ -22,19 +19,23 @@ export type FighterState =
   | 'recover'
   | 'superKaiokenCharge'
   | 'superKaiokenStrike'
-  | 'charge'
+  | 'superKaiokenDash'
   | 'superKaiokenRecover'
-  | 'fall'
   | 'superGalickCharge'
   | 'superGalickFire'
+  | 'superGalickRecover'
   | 'finalStance'
   | 'finalGather'
   | 'finalFire'
   | 'ultSpiritGather'
+  | 'ultSpiritForm'
+  | 'ultSpiritLaunch'
+  | 'ultSpiritRecover'
   | 'ultFracture'
   | 'ultFinalStance'
   | 'ultFinalGather'
   | 'ultFinalFire'
+  | 'ultFinalRecover'
   | 'clash'
   | 'victory'
   | 'defeat';
@@ -76,4 +77,68 @@ export interface FighterStateVisual {
   pose: Pose;
   glow: number;
   expression: Expression;
+}
+
+export interface Projectile {
+  kind: 'ki' | 'spirit';
+  owner: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  life: number;
+  maxLife: number;
+  damage: number;
+  age: number;
+  hit: boolean;
+  color: string;
+  targetY: number;
+}
+
+export interface Beam {
+  kind: 'galick' | 'final';
+  owner: number;
+  age: number;
+  duration: number;
+  hitDone: boolean;
+  hitCooldown: number;
+  color: string;
+}
+
+export interface ClashState {
+  kind: 'dash' | 'ultimate';
+  centerX: number;
+  centerY: number;
+  timeLeft: number;
+  total: number;
+  presses: [number, number];
+  winner: number | null;
+  phase: 'fight' | 'finish';
+  phaseTime: number;
+  finishSide: number | null;
+  punchAnim: [number, number];
+  lastPressAt: [number, number];
+  hitApplied: boolean;
+}
+
+export interface HudState {
+  hp: [number, number];
+  ki: [number, number];
+  timer: number;
+  state: [FighterState, FighterState];
+  clash: ClashState | null;
+  combo: [number, number];
+  charging: [boolean, boolean];
+}
+
+export interface MatchResult {
+  winner: number;
+  reason: 'ko' | 'time' | 'double-ko';
+  stats: {
+    maxCombo: [number, number];
+    damage: [number, number];
+    clashesWon: [number, number];
+    time: number;
+  };
 }

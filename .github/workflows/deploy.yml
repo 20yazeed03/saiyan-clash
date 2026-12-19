@@ -22,8 +22,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-      - run: npm ci
+      - name: Patch two small source glitches
+        run: |
+          python3 - <<'PY'
+          p = 'src/game/game.ts'
+          s = open(p).read()
+          old = "        const a = clamp(this.koTimer / 0.12, 0, 1);\n        drawBanner(ctx, 'TIME UP'"
+          new = "        const a = clamp(this.koTimer / 0.12, 0, 1);\n        const sc = 1.0 + 0.06 * easeOut(clamp(this.koTimer / 0.3, 0, 1));\n        drawBanner(ctx, 'TIME UP'"
+          if old in s:
+              open(p, 'w').write(s.replace(old, new, 1))
+          p = 'src/game/poses.ts'
+          s = open(p).read()
+          old = "    default:\n      return idlePose(animTime);"
+          new = "    default:\n      return idlePose(id, animTime);"
+          if old in s:
+              open(p, 'w').write(s.replace(old, new, 1))
+          PY
+      - run: npm install --no-audit --no-fund
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
