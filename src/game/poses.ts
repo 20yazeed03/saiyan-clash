@@ -1,0 +1,23 @@
+export interface Pose { x: number; y: number; rot: number; }
+export const POSES: Record<string, Pose[]> = {
+  idle: [{ x: 0, y: 0, rot: 0 }],
+  walk: [{ x: 0, y: 0, rot: 0 }],
+  run: [{ x: 0, y: 0, rot: 0 }],
+  jump: [{ x: 0, y: 0, rot: 0 }],
+  fall: [{ x: 0, y: 0, rot: 0 }],
+  fly: [{ x: 0, y: 0, rot: 0 }],
+  dash: [{ x: 0, y: 0, rot: 0 }],
+  punch1: [{ x: 0, y: 0, rot: 0 }],
+  punch2: [{ x: 0, y: 0, rot: 0 }],
+  punch3: [{ x: 0, y: 0, rot: 0 }],
+  punch4: [{ x: 0, y: 0, rot: 0 }],
+  block: [{ x: 0, y: 0, rot: 0 }],
+  hit: [{ x: 0, y: 0, rot: 0 }],
+  launch: [{ x: 0, y: 0, rot: 0 }],
+  ko: [{ x: 0, y: 0, rot: 0 }],
+  victory: [{ x: 0, y: 0, rot: 0 }],
+  charge: [{ x: 0, y: 0, rot: 0 }],
+  super: [{ x: 0, y: 0, rot: 0 }],
+  ultimate: [{ x: 0, y: 0, rot: 0 }],
+  clash: [{ x: 0, y: 0, rot: 0 }],
+};
