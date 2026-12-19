@@ -81,25 +81,26 @@ const smoothstep = (a: number, b: number, x: number): number => {
 };
 
 /**
- * Ground-skim glide ("hover drive"): the forward-move system for both Saiyans.
+ * Flying-lunge glide ("hover drive"): the forward-move system for both Saiyans.
  *
- * This is not a walk cycle. The fighter never steps, never plants a foot and
- * never alternates legs. Instead the pelvis rides an invisible cushion above
- * the floor, the torso pitches into the direction of travel like a body
- * flying low, and both legs stream behind with pointed toes. `grounded()`
- * keeps the lowest foot a fixed clearance above the floor, so the feet skim
- * over the ground without ever touching it.
+ * This is not a walk cycle. The fighter never steps and never alternates the
+ * legs like a runner. Instead the body tips forward into a low flying lunge:
+ * the leading knee drives up and forward with the shin hanging down, the rear
+ * leg stretches far back with a pointed toe that skims just above the floor,
+ * the front arm hangs low with a clenched fist and the rear arm pumps back
+ * behind the hip. `grounded()` keeps the lowest foot a fixed clearance above
+ * the floor, so the feet skim over the ground without ever touching it.
  *
  * Layers of motion, all scaled by forward speed:
- *  - `drive`  eases the skeleton from an upright hover into the full glide
+ *  - `drive`  eases the skeleton from an upright hover into the full lunge
  *             shape as speed builds (lean-in and settle-out).
  *  - `surge`  is the slow primary stroke: the hips lead, the torso opens and
  *             closes, and the legs and arms sweep with a phase lag behind.
  *  - `lift`   is a double-frequency hover-cushion bob.
  *  - `sway`   rolls the chest and shoulders from side to side (the shoulders
  *             counter-rotate so the leading shoulder leads the glide).
- *  - `kick` / `pulse` is a small flutter on the trailing legs only; it reads
- *             as wind drag in a flight pose, not as a stride.
+ *  - `kick` / `pulse` is a small flutter on the legs and pointed toes only;
+ *             it reads as wind drag in a flight pose, not as a stride.
  */
 function runPose(id: FighterId, t: number, vx: number): Pose {
   const speedK = clamp(Math.abs(vx) / GROUND_MAX_SPEED, 0, 1);
@@ -107,75 +108,77 @@ function runPose(id: FighterId, t: number, vx: number): Pose {
   const amp = 0.45 + 0.55 * drive;
 
   if (id === 'goku') {
-    // Goku -- "wind glide". The whole body stretches into a low diagonal
-    // dive: deep forward pitch, leading open hand reaching toward the
-    // opponent, rear arm swept straight back like a wing, and both legs
-    // streaming behind with a gentle knee-and-toe flutter. One slow, flowing
-    // stroke carries the body: hips lead, chest and head follow.
-    const ph = t * (4.4 + 1.9 * speedK);
+    // Goku -- "wind glide". A deep flying lunge: torso tipped well forward,
+    // the leading knee driven up and forward with the shin hanging down, the
+    // rear leg stretched long behind with a pointed toe skimming the floor,
+    // the front arm hanging low with a fist and the rear arm swept back past
+    // the hip. One slow, flowing stroke carries the body: hips lead, chest
+    // and head follow.
+    const ph = t * (4.6 + 2.0 * speedK);
     const surge = Math.sin(ph);
     const lift = Math.sin(ph * 2 + 0.55);
     const sway = Math.sin(ph - 0.85);
     const kick = Math.sin(ph + 2.05);
 
-    const thighF = -8 - 42 * drive + surge * 5 * amp + kick * 5 * amp;
-    const shinF = -34 - 50 * drive - surge * 6 * amp - kick * 5 * amp;
-    const thighB = -26 - 46 * drive - surge * 4.5 * amp - kick * 5 * amp;
-    const shinB = -48 - 56 * drive + surge * 5.5 * amp + kick * 5 * amp;
+    const thighF = 26 + 32 * drive + surge * 3.5 * amp + kick * 2.5 * amp;
+    const shinF = -12 - 36 * drive - surge * 4.5 * amp - kick * 3 * amp;
+    const thighB = -18 - 30 * drive - surge * 2.5 * amp - kick * 2.5 * amp;
+    const shinB = -14 - 20 * drive + surge * 2.5 * amp + kick * 3 * amp;
 
     return grounded(thighF, shinF, thighB, shinB, {
-      hipX: -3 + surge * 2.2 * amp,
-      torso: 0.06 + 0.72 * drive - surge * 0.04 * amp,
-      chest: 0.02 + 0.08 * drive + sway * 0.05 * amp,
-      head: -0.07 - 0.66 * drive + surge * 0.03 * amp - sway * 0.025 * amp,
-      shoulderFront: 5 + sway * 4.5 * amp,
-      shoulderBack: -5 - sway * 4.5 * amp,
-      footFront: -28 - 12 * drive - kick * 6 * amp,
-      footBack: -32 - 10 * drive + kick * 6 * amp,
-      armFrontUpper: 44 + 6 * drive + surge * 5 * amp + sway * 3 * amp,
-      armFrontFore: 126 - 22 * drive - surge * 7 * amp - sway * 4 * amp,
-      handFrontOpen: 0.65,
-      armBackUpper: -30 - 48 * drive - sway * 5 * amp - surge * 4 * amp,
-      armBackFore: -42 - 46 * drive + sway * 6 * amp + surge * 4 * amp,
-      handBackOpen: 0.25,
+      hipX: 2 + surge * 2.2 * amp,
+      torso: 0.06 + 0.8 * drive - surge * 0.035 * amp,
+      chest: 0.02 + 0.06 * drive + sway * 0.04 * amp,
+      head: -0.07 - 0.76 * drive + surge * 0.03 * amp - sway * 0.025 * amp,
+      shoulderFront: 4 + sway * 4 * amp,
+      shoulderBack: -4 - sway * 4 * amp,
+      footFront: -10 - 30 * drive - kick * 5 * amp,
+      footBack: -20 - 36 * drive + kick * 6 * amp,
+      armFrontUpper: 44 - 28 * drive + surge * 5 * amp + sway * 2.5 * amp,
+      armFrontFore: 118 - 96 * drive - surge * 6 * amp - sway * 3 * amp,
+      handFrontOpen: 0,
+      armBackUpper: 18 - 56 * drive - sway * 4 * amp - surge * 4 * amp,
+      armBackFore: 95 - 128 * drive + sway * 5 * amp + surge * 4 * amp,
+      handBackOpen: 0,
       expression: 'angry',
       glow: 0.34 + 0.12 * drive,
-    }, 8 + 24 * drive + lift * 3.2 * amp + surge * 1.6 * amp);
+    }, 10 + 8 * drive + lift * 2.4 * amp + surge * 1.0 * amp);
   }
 
-  // Vegeta -- "royal cruise". More upright and proud than Goku: chest puffed
-  // out, chin high, both arms swept back with clenched fists, and the legs
-  // held close together and trailing behind with pointed toes. Motion is
-  // crisp and tight: a quick hover pulse, little bob, composed shoulder roll.
+  // Vegeta -- "royal cruise". The same flying lunge with a prouder, tighter
+  // attitude: torso a little more upright, chin up and chest out, the leading
+  // knee not as high, the rear leg a touch more bent, and both fists held
+  // close to the body. Motion is crisp: a quick hover pulse, small bob and a
+  // composed shoulder roll.
   const ph = t * (5.2 + 2.2 * speedK);
   const surge = Math.sin(ph);
   const lift = Math.sin(ph * 2 + 0.9);
   const sway = Math.sin(ph - 0.8);
   const pulse = Math.sin(ph + 1.7);
 
-  const thighF = -6 - 36 * drive + surge * 2.5 * amp + pulse * 2.2 * amp;
-  const shinF = -28 - 44 * drive - surge * 3 * amp - pulse * 2.2 * amp;
-  const thighB = -14 - 36 * drive - surge * 2.5 * amp - pulse * 2.2 * amp;
-  const shinB = -36 - 46 * drive + surge * 3 * amp + pulse * 2.2 * amp;
+  const thighF = 26 + 26 * drive + surge * 2 * amp + pulse * 2 * amp;
+  const shinF = -12 - 34 * drive - surge * 2.5 * amp - pulse * 2.5 * amp;
+  const thighB = -18 - 28 * drive - surge * 1.8 * amp - pulse * 2 * amp;
+  const shinB = -14 - 22 * drive + surge * 2 * amp + pulse * 2.5 * amp;
 
   return grounded(thighF, shinF, thighB, shinB, {
-    hipX: -2 + surge * 1.2 * amp,
-    torso: 0.05 + 0.47 * drive + surge * 0.018 * amp,
-    chest: 0.01 - 0.11 * drive + sway * 0.03 * amp,
-    head: -0.05 - 0.37 * drive - surge * 0.018 * amp + sway * 0.02 * amp,
+    hipX: 2 + surge * 1.2 * amp,
+    torso: 0.06 + 0.68 * drive + surge * 0.018 * amp,
+    chest: 0.01 - 0.09 * drive + sway * 0.03 * amp,
+    head: -0.05 - 0.62 * drive - surge * 0.018 * amp + sway * 0.02 * amp,
     shoulderFront: 4 + sway * 2.6 * amp,
     shoulderBack: -4 - sway * 2.6 * amp,
-    footFront: -26 - 14 * drive - pulse * 3 * amp,
-    footBack: -28 - 14 * drive + pulse * 3 * amp,
-    armFrontUpper: 40 - 98 * drive - surge * 4 * amp - sway * 3 * amp,
-    armFrontFore: 118 - 192 * drive + surge * 5 * amp + sway * 4 * amp,
+    footFront: -10 - 26 * drive - pulse * 3 * amp,
+    footBack: -20 - 32 * drive + pulse * 4 * amp,
+    armFrontUpper: 44 - 22 * drive - surge * 3.5 * amp - sway * 2.5 * amp,
+    armFrontFore: 118 - 90 * drive + surge * 4 * amp + sway * 3 * amp,
     handFrontOpen: 0,
-    armBackUpper: -34 - 58 * drive - surge * 4 * amp + sway * 3 * amp,
-    armBackFore: -44 - 52 * drive + surge * 5 * amp - sway * 4 * amp,
+    armBackUpper: 18 - 52 * drive - surge * 3.5 * amp + sway * 2.5 * amp,
+    armBackFore: 95 - 122 * drive + surge * 4 * amp - sway * 3 * amp,
     handBackOpen: 0,
     expression: 'smirk',
     glow: 0.36 + 0.12 * drive,
-  }, 8 + 20 * drive + lift * 1.8 * amp + surge * 0.9 * amp);
+  }, 10 + 7 * drive + lift * 1.6 * amp + surge * 0.7 * amp);
 }
 
 function airBase(partial: Partial<Pose>): Pose {
